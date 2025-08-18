@@ -1,5 +1,7 @@
 from datetime import datetime, time, timedelta
 from django.db import models
+from decimal import Decimal, ROUND_HALF_UP
+
 
 class Plantao(models.Model):
     data = models.DateField()
@@ -35,7 +37,8 @@ class Plantao(models.Model):
         def overlap(i1, f1, i2, f2):
             ini = max(i1, i2)
             fim_ = min(f1, f2)
-            return max(0, (fim_ - ini).total_seconds() / 3600)
+            horas = max(0, (fim_ - ini).total_seconds() / 3600)
+            return Decimal(horas).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
         horas_dia = overlap(inicio, fim, dia_ini, dia_fim)
         horas_noite = (
@@ -56,10 +59,10 @@ class Plantao(models.Model):
             self.horas_item_3 = 0
             self.horas_item_4 = 0
 
-        VALOR_ITEM_1 = 130.00
-        VALOR_ITEM_2 = 143.00
-        VALOR_ITEM_3 = 150.00
-        VALOR_ITEM_4 = 164.00
+        VALOR_ITEM_1 = Decimal("130.00")
+        VALOR_ITEM_2 = Decimal("143.00")
+        VALOR_ITEM_3 = Decimal("150.00")
+        VALOR_ITEM_4 = Decimal("164.00")
 
         # custo total
         self.custo_total = (
@@ -74,4 +77,4 @@ class Plantao(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Plantão do/a {self.nome_medico} em {self.data.strftime('%d/%m/%Y')} - {self.hora_inicio} às {self.hora_fim}"
+        return f"Plantão do/a {self.nome_medico} em {self.data.strftime('%d/%m/%Y')} - {self.hora_inicio} às {self.hora_fim} - valor {self.custo_total}"
